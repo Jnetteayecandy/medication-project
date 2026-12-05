@@ -1839,7 +1839,7 @@ function App() {
             <div className="blue-content-center"></div>
             <div className="glass-capsule-footer">
               <p>© 2026 Gladiator. All rights reserved.</p>
-              <p className="tiny-text">Lorem ipsum dolor sit amet consectetur, adipisicing elit. Consectetur officiis nihil vitae modi similique molestiae, est at a, suscipit quas repellendus eos consequuntur blanditiis eveniet tempora doloribus exercitationem illum alias?</p>
+              <p className="tiny-text">PIL System helps pharmacists create, review and approve Thai patient information leaflets, then share them as a printable PDF or a QR code that opens on any phone, so every patient gets clear, accurate information about their medicine.</p>
             </div>
           </div>
           <div className="login-side-white">
