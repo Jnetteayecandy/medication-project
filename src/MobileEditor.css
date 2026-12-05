@@ -12,8 +12,15 @@
   --me-bg: #f8fafc;
   --me-green: #4b8f6b;
   --me-red: #e11d48;
-  min-height: 100vh;
-  min-height: 100dvh;
+  /* The desktop layout locks html/body/#root to one screen (overflow: hidden), so the
+     phone editor is its own full-screen scroll area. */
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   background: var(--me-bg);
   color: var(--me-text);
   font-family: 'Inter', 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;

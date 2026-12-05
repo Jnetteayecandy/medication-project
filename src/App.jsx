@@ -1697,12 +1697,12 @@ function App() {
                 </div>
                 <div className="me-card-body">
                   <label className="me-field">
-                    <span className="me-label">ชื่อยา <em>Medication name</em></span>
+                    <span className="me-label">Medication name</span>
                     <span className="me-input-wrap">
                       <input
                         type="text"
                         className="me-input"
-                        placeholder="ค้นหาหรือระบุชื่อยา..."
+                        placeholder="Search or enter a medication name..."
                         value={drugName}
                         onChange={(e) => handleDrugNameChange(e.target.value)}
                       />
@@ -1720,17 +1720,17 @@ function App() {
                     </div>
                   )}
                   <label className="me-field">
-                    <span className="me-label">กลุ่มยา <em>Category</em></span>
+                    <span className="me-label">Category</span>
                     <select className="me-input me-select" value={drugGroup} onChange={(e) => setDrugGroup(e.target.value)}>
                       {drugGroups.map((g, i) => <option key={i} value={g}>{g}</option>)}
                     </select>
                   </label>
                   <label className="me-field">
-                    <span className="me-label">รูปแบบยา <em>Dosage form</em></span>
+                    <span className="me-label">Dosage form</span>
                     <input
                       type="text"
                       className="me-input"
-                      placeholder="เช่น ยาเม็ด 500 มก."
+                      placeholder="e.g. Tablet 500 mg"
                       value={drugType}
                       onChange={(e) => setDrugType(e.target.value)}
                     />
@@ -1749,7 +1749,7 @@ function App() {
 
         {/* Bottom action bar */}
         <div className="me-bottombar">
-          <button className="me-btn me-btn-outline me-bottom-preview" onClick={() => { setMobileTab(mobileTab === 'edit' ? 'preview' : 'edit'); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
+          <button className="me-btn me-btn-outline me-bottom-preview" onClick={() => { setMobileTab(mobileTab === 'edit' ? 'preview' : 'edit'); document.querySelector('.me-page')?.scrollTo({ top: 0, behavior: 'smooth' }) }}>
             {mobileTab === 'edit' ? eyeIcon : pencilIcon}
             <span>{mobileTab === 'edit' ? 'Preview' : 'Edit'}</span>
           </button>
