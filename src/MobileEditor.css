@@ -1,0 +1,672 @@
+/* ==========================================================================
+   Phone editor (≤ 768px) - used by renderMobileEditor() in App.jsx
+   ========================================================================== */
+.me-page {
+  --me-blue: #2563eb;
+  --me-blue-dark: #1d4ed8;
+  --me-blue-soft: #eff6ff;
+  --me-blue-line: #bfdbfe;
+  --me-text: #0f172a;
+  --me-muted: #64748b;
+  --me-line: #e2e8f0;
+  --me-bg: #f8fafc;
+  --me-green: #4b8f6b;
+  --me-red: #e11d48;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--me-bg);
+  color: var(--me-text);
+  font-family: 'Inter', 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  /* room for the fixed bottom bar */
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+.me-page *,
+.me-page *::before,
+.me-page *::after {
+  box-sizing: border-box;
+}
+
+/* --- Top bar --- */
+.me-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background: rgba(255, 255, 255, 0.96);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--me-line);
+}
+
+.me-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--me-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--me-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.me-logo {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+}
+
+.me-user {
+  position: relative;
+  margin-left: auto;
+}
+
+.me-user-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--me-muted);
+  cursor: pointer;
+}
+
+.me-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.me-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.me-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 41;
+  min-width: 220px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--me-line);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.25);
+}
+
+.me-menu-user {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--me-line);
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.me-menu-user span {
+  color: var(--me-muted);
+  font-size: 12px;
+}
+
+.me-menu-item {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  text-align: left;
+  font: inherit;
+  font-size: 15px;
+  color: var(--me-text);
+  cursor: pointer;
+}
+
+.me-menu-item:active {
+  background: var(--me-bg);
+}
+
+.me-menu-item.danger {
+  color: var(--me-red);
+}
+
+/* --- Header block --- */
+.me-main {
+  padding: 14px 16px 0;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.me-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--me-muted);
+  margin-bottom: 10px;
+}
+
+.me-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.me-title-icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--me-blue-soft);
+  color: var(--me-blue);
+}
+
+.me-title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.me-subtitle {
+  margin: 8px 0 14px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--me-muted);
+}
+
+/* --- Buttons --- */
+.me-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.me-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--me-line);
+  background: #fff;
+  color: var(--me-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.me-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.me-btn-icon {
+  width: 44px;
+  padding: 0;
+}
+
+.me-btn-danger-outline {
+  color: var(--me-red);
+  border-color: #fecdd3;
+}
+
+.me-btn-soft {
+  background: var(--me-blue-soft);
+  border-color: var(--me-blue-line);
+  color: var(--me-blue-dark);
+}
+
+.me-btn-green {
+  background: var(--me-green);
+  border-color: var(--me-green);
+  color: #fff;
+}
+
+.me-btn-primary {
+  background: var(--me-blue);
+  border-color: var(--me-blue);
+  color: #fff;
+}
+
+.me-btn-outline:active,
+.me-btn-soft:active {
+  background: #dbeafe;
+}
+
+.me-btn-primary:active {
+  background: var(--me-blue-dark);
+}
+
+/* --- Tabs + status --- */
+.me-tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--me-line);
+}
+
+.me-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--me-muted);
+  cursor: pointer;
+}
+
+.me-tab.active {
+  color: var(--me-blue);
+  border-bottom-color: var(--me-blue);
+}
+
+.me-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 2px;
+  font-size: 13px;
+  color: var(--me-muted);
+}
+
+.me-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.me-status-dot.saved {
+  background: var(--me-blue);
+}
+
+.me-status-dot.approved {
+  background: #059669;
+}
+
+.me-status-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--me-line);
+}
+
+.me-notice {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
+.me-notice.blocked {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.me-notice.ai {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #78350f;
+}
+
+/* --- Cards --- */
+.me-card {
+  background: #fff;
+  border: 1px solid var(--me-line);
+  border-radius: 16px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.me-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--me-line);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.me-card-head-icon {
+  color: var(--me-blue);
+  display: inline-flex;
+}
+
+.me-card-body {
+  padding: 14px 16px 16px;
+  display: grid;
+  gap: 14px;
+}
+
+.me-field {
+  display: grid;
+  gap: 6px;
+}
+
+.me-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--me-text);
+}
+
+.me-label em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--me-muted);
+  margin-left: 4px;
+}
+
+.me-input-wrap {
+  position: relative;
+  display: block;
+}
+
+.me-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--me-text);
+  font: inherit;
+  /* 16px stops iOS Safari from zooming in when the field is focused */
+  font-size: 16px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.me-input-wrap .me-input {
+  padding-right: 44px;
+}
+
+.me-input-icon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.me-select {
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+.me-input:focus,
+.me-textarea:focus {
+  outline: none;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* --- PIL sections --- */
+.me-section {
+  padding: 0;
+}
+
+.me-section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #1e293b;
+  color: #fff;
+}
+
+.me-section-title {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.me-section-done {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #10b981;
+  color: #fff;
+}
+
+.me-textarea {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 0;
+  background: #fff;
+  color: var(--me-text);
+  font-family: 'Sarabun', 'Inter', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.me-suggestions {
+  display: grid;
+  border-top: 1px solid var(--me-line);
+  max-height: 260px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #f8fafc;
+}
+
+.me-card-body .me-suggestions {
+  border: 1px solid var(--me-line);
+  border-radius: 12px;
+  margin-top: -6px;
+}
+
+.me-suggestion {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: none;
+  border-bottom: 1px solid var(--me-line);
+  background: none;
+  text-align: left;
+  font-family: 'Sarabun', 'Inter', sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--me-text);
+  cursor: pointer;
+}
+
+.me-suggestion span {
+  font-size: 13px;
+  color: var(--me-muted);
+}
+
+.me-suggestion:active {
+  background: var(--me-blue-soft);
+}
+
+.me-footer-warning,
+.me-preview-warning {
+  padding: 14px 16px;
+  border: 1px solid #fecaca;
+  border-radius: 14px;
+  background: #fef2f2;
+  color: #b91c1c;
+  text-align: center;
+  font-family: 'Sarabun', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+/* --- Preview tab --- */
+.me-preview {
+  display: grid;
+  gap: 12px;
+}
+
+.me-preview-namebox {
+  padding: 16px;
+  border: 2px solid var(--me-text);
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+}
+
+.me-preview-name {
+  font-family: 'Sarabun', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.me-preview-meta {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--me-muted);
+}
+
+.me-preview-section {
+  border: 1px solid var(--me-line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.me-preview-head {
+  padding: 10px 14px;
+  background: #1e293b;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.me-preview-body {
+  padding: 10px 14px 12px;
+  font-family: 'Sarabun', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.me-preview-body ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.me-preview-body li.sub {
+  list-style: none;
+  margin-left: -18px;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.me-preview-empty {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+/* --- Bottom bar --- */
+.me-bottombar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.97);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--me-line);
+}
+
+.me-bottom-preview {
+  flex: 0 0 auto;
+}
+
+.me-bottom-save {
+  flex: 1;
+  min-width: 0;
+}
+
+.me-help-btn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--me-line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--me-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Very narrow phones (e.g. 320-360px) */
+@media (max-width: 360px) {
+  .me-title {
+    font-size: 22px;
+  }
+
+  .me-btn {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  .me-btn-icon {
+    padding: 0;
+  }
+}

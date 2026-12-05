@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from './supabaseClient'
 import './App.css'
+import './MobileEditor.css'
 import { useAuth, ROLES } from './context/AuthContext'
 import {
   canCreateLabel,
@@ -24,7 +25,8 @@ import {
   generateMedicationPdfDoc,
   generateMedicationPdfBlob,
   getDirectPdfUrl,
-  PIL_TOPIC_NAMES
+  PIL_TOPIC_NAMES,
+  parseSectionContent
 } from './utils/pdfGenerator'
 import DedicatedPdfView from './components/DedicatedPdfView'
 import CompleteProfile from './components/CompleteProfile'
@@ -286,6 +288,24 @@ function App() {
 
   // --- Guided Tour State ---
   const [showTour, setShowTour] = useState(false)
+
+  // --- Phone layout for the editor (≤ 768px wide) ---
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(max-width: 768px)').matches : false
+  )
+  const [mobileTab, setMobileTab] = useState('edit') // 'edit' | 'preview'
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  useEffect(() => {
+    if (!window.matchMedia) return
+    const mq = window.matchMedia('(max-width: 768px)')
+    const onChange = (e) => setIsMobile(e.matches)
+    if (mq.addEventListener) mq.addEventListener('change', onChange)
+    else mq.addListener(onChange)
+    return () => {
+      if (mq.removeEventListener) mq.removeEventListener('change', onChange)
+      else mq.removeListener(onChange)
+    }
+  }, [])
   const [tourStep, setTourStep] = useState(1)
 
   // --- 1. Auth State ---
@@ -1443,6 +1463,310 @@ function App() {
               ))}
             </div>
           )}
+        </div>
+      </div>
+    )
+  }
+
+  // ===========================================================================
+  // Phone editor (layout designed for small screens; same data and handlers as desktop)
+  // ===========================================================================
+  const renderMobileSection = (num) => {
+    const filled = (contents[num] || '').trim().length > 0
+    return (
+      <section key={num} className="me-card me-section">
+        <div className="me-section-head">
+          <span className="me-section-title">{topics[num]}</span>
+          {filled && (
+            <span className="me-section-done" aria-label="Completed">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+            </span>
+          )}
+        </div>
+        <textarea
+          className="me-textarea"
+          value={contents[num]}
+          rows={Math.min(12, Math.max(4, (contents[num] || '').split('\n').length + 1))}
+          onChange={(e) => handleHelperSearch(e.target.value, num)}
+          onBlur={() => setTimeout(() => setSuggestions([]), 250)}
+          placeholder="Type to search standard phrases..."
+        />
+        {activeTopicForSearch === num && suggestions.length > 0 && (
+          <div className="me-suggestions" role="listbox">
+            {suggestions.map((sug, i) => (
+              <button
+                type="button"
+                key={i}
+                className="me-suggestion"
+                onMouseDown={(e) => { e.preventDefault(); selectSuggestion(sug.name, num) }}
+              >
+                {sug.name}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  const renderMobilePreview = () => (
+    <div className="me-preview">
+      <div className="me-preview-namebox">
+        <div className="me-preview-name">{drugName || 'Medication name'}</div>
+        <div className="me-preview-meta">{[drugGroup, drugType].filter(Boolean).join(' · ')}</div>
+      </div>
+      {[1, 2, 3, 4, 5, 6, 7].map((num) => {
+        const items = parseSectionContent(contents[num] || '')
+        return (
+          <div key={num} className="me-preview-section">
+            <div className="me-preview-head">{topics[num]}</div>
+            <div className="me-preview-body">
+              {items.length === 0 ? (
+                <span className="me-preview-empty">- No information -</span>
+              ) : (
+                <ul>
+                  {items.map((it, i) => (
+                    <li key={i} className={it.type === 'sub' ? 'sub' : ''}>{it.text}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        )
+      })}
+      <div className="me-preview-warning">เอกสารนี้เป็นข้อมูลโดยย่อ หากมีข้อสงสัยให้ปรึกษาแพทย์หรือเภสัชกร</div>
+    </div>
+  )
+
+  const renderMobileEditor = () => {
+    const canSave = activeMedId
+      ? canEditLabel(currentUser, activeMedDetails)
+      : (canCreateLabel(currentUser) && (currentUser?.role !== ROLES.PHARMACIST || canAccessMedicineCategory(currentUser, drugGroup)))
+    const denial = !canSave
+      ? getPermissionDenialReason(currentUser, activeMedId ? 'edit' : 'create', activeMedDetails || { med_group: drugGroup })
+      : null
+    const isGuest = !currentUser || currentUser.isGuest || currentUser.role === ROLES.GUEST
+    const completed = [1, 2, 3, 4, 5, 6, 7].filter((n) => (contents[n] || '').trim()).length
+    const initials = (currentUser?.name || currentUser?.email || 'U')
+      .trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('')
+    const saveLabel = !canSave ? 'Save (Locked)' : (isSaving ? 'Saving...' : 'Save Template')
+    const status = activeMedDetails?.approved_by_name
+      ? { cls: 'approved', text: `Approved by ${activeMedDetails.approved_by_name}` }
+      : activeMedId ? { cls: 'saved', text: 'Saved' } : { cls: 'draft', text: 'Draft' }
+
+    const saveIcon = (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" />
+      </svg>
+    )
+    const eyeIcon = (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
+      </svg>
+    )
+    const pencilIcon = (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+      </svg>
+    )
+    const clipIcon = (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+      </svg>
+    )
+
+    return (
+      <div className="me-page">
+        {/* Top bar */}
+        <header className="me-topbar">
+          <button className="me-home-btn" onClick={handleBackToDashboard}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            <span>Home</span>
+          </button>
+          <img src="/image/psu-logo.png" alt="PSU" className="me-logo" />
+          <div className="me-user">
+            <button
+              className="me-user-btn"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-expanded={mobileMenuOpen}
+              aria-label="Account menu"
+            >
+              <span className="me-avatar" style={{ background: currentUser?.badgeBg, color: currentUser?.badgeColor }}>{initials}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            {mobileMenuOpen && (
+              <>
+                <div className="me-menu-backdrop" onClick={() => setMobileMenuOpen(false)} />
+                <div className="me-menu" role="menu">
+                  <div className="me-menu-user">
+                    <strong>{currentUser?.name || 'User'}</strong>
+                    <span>{currentUser?.role}{isGuest ? ' (Read-Only)' : ''}</span>
+                  </div>
+                  <button role="menuitem" className="me-menu-item" onClick={() => { setMobileMenuOpen(false); handleOpenHelpTour() }}>Help &amp; guided tour</button>
+                  <button role="menuitem" className="me-menu-item danger" onClick={() => { setMobileMenuOpen(false); handleLogout() }}>Logout</button>
+                </div>
+              </>
+            )}
+          </div>
+        </header>
+
+        <main className="me-main">
+          <nav className="me-breadcrumb" aria-label="Breadcrumb">
+            <span>Pharmacy</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            <span>Label editor</span>
+          </nav>
+
+          <div className="me-title-row">
+            <span className="me-title-icon">{clipIcon}</span>
+            <h1 className="me-title">Medication Label</h1>
+          </div>
+          <p className="me-subtitle">Create medication labels and information sheets for safer medicine use.</p>
+
+          {/* Actions */}
+          <div className="me-actions">
+            <button
+              className="me-btn me-btn-danger-outline me-btn-icon"
+              onClick={(e) => handleClearAll(e)}
+              disabled={isGuest}
+              title="Clear All"
+              aria-label="Clear All"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" />
+              </svg>
+            </button>
+            <button className="me-btn me-btn-outline" onClick={openQrModalForCurrentEditor}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+              <span>QR Code</span>
+            </button>
+            <button
+              className="me-btn me-btn-soft"
+              onClick={handleSaveTemplate}
+              disabled={!canSave || isSaving}
+              title={!canSave ? denial?.en : 'Save Template'}
+            >
+              {saveIcon}
+              <span>{saveLabel}</span>
+            </button>
+            <button className="me-btn me-btn-green" onClick={handleExportPDF}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Export PDF</span>
+            </button>
+          </div>
+
+          {/* Tabs */}
+          <div className="me-tabs" role="tablist">
+            <button role="tab" aria-selected={mobileTab === 'edit'} className={`me-tab ${mobileTab === 'edit' ? 'active' : ''}`} onClick={() => setMobileTab('edit')}>
+              {pencilIcon}<span>Label Editor</span>
+            </button>
+            <button role="tab" aria-selected={mobileTab === 'preview'} className={`me-tab ${mobileTab === 'preview' ? 'active' : ''}`} onClick={() => setMobileTab('preview')}>
+              {eyeIcon}<span>Preview</span>
+            </button>
+          </div>
+
+          <div className="me-status">
+            <span className={`me-status-dot ${status.cls}`} />
+            <span>{status.text}</span>
+            <span className="me-status-sep" />
+            <span>{completed}/7 sections completed</span>
+          </div>
+
+          {/* Notices: permission, AI content */}
+          {!canSave && (
+            <div className="me-notice blocked">
+              <strong>Read-only:</strong> {denial?.en}
+            </div>
+          )}
+          {(aiGenerated || activeMedDetails?.ai_generated) && (
+            <div className="me-notice ai">
+              <strong>AI-generated content.</strong> Check every section against reliable sources before approving.
+            </div>
+          )}
+
+          {mobileTab === 'edit' ? (
+            <>
+              <section className="me-card">
+                <div className="me-card-head">
+                  <span className="me-card-head-icon">{clipIcon}</span>
+                  <span>Medication Details</span>
+                </div>
+                <div className="me-card-body">
+                  <label className="me-field">
+                    <span className="me-label">ชื่อยา <em>Medication name</em></span>
+                    <span className="me-input-wrap">
+                      <input
+                        type="text"
+                        className="me-input"
+                        placeholder="ค้นหาหรือระบุชื่อยา..."
+                        value={drugName}
+                        onChange={(e) => handleDrugNameChange(e.target.value)}
+                      />
+                      <span className="me-input-icon">{clipIcon}</span>
+                    </span>
+                  </label>
+                  {showMedSuggestions && medSuggestions.length > 0 && (
+                    <div className="me-suggestions">
+                      {medSuggestions.map((m) => (
+                        <button type="button" key={m.id} className="me-suggestion" onClick={() => selectMedTemplate(m)}>
+                          <strong>{m.med_name}</strong>
+                          <span>{m.med_type || 'Dosage form not specified'}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <label className="me-field">
+                    <span className="me-label">กลุ่มยา <em>Category</em></span>
+                    <select className="me-input me-select" value={drugGroup} onChange={(e) => setDrugGroup(e.target.value)}>
+                      {drugGroups.map((g, i) => <option key={i} value={g}>{g}</option>)}
+                    </select>
+                  </label>
+                  <label className="me-field">
+                    <span className="me-label">รูปแบบยา <em>Dosage form</em></span>
+                    <input
+                      type="text"
+                      className="me-input"
+                      placeholder="เช่น ยาเม็ด 500 มก."
+                      value={drugType}
+                      onChange={(e) => setDrugType(e.target.value)}
+                    />
+                  </label>
+                </div>
+              </section>
+
+              {[1, 2, 3, 4, 5, 6, 7].map((num) => renderMobileSection(num))}
+
+              <div className="me-footer-warning">เอกสารนี้เป็นข้อมูลโดยย่อ หากมีข้อสงสัยให้ปรึกษาแพทย์หรือเภสัชกร</div>
+            </>
+          ) : (
+            renderMobilePreview()
+          )}
+        </main>
+
+        {/* Bottom action bar */}
+        <div className="me-bottombar">
+          <button className="me-btn me-btn-outline me-bottom-preview" onClick={() => { setMobileTab(mobileTab === 'edit' ? 'preview' : 'edit'); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
+            {mobileTab === 'edit' ? eyeIcon : pencilIcon}
+            <span>{mobileTab === 'edit' ? 'Preview' : 'Edit'}</span>
+          </button>
+          <button
+            className="me-btn me-btn-primary me-bottom-save"
+            onClick={handleSaveTemplate}
+            disabled={!canSave || isSaving}
+            title={!canSave ? denial?.en : 'Save Template'}
+          >
+            {saveIcon}
+            <span>{saveLabel}</span>
+          </button>
+          <button className="me-help-btn" onClick={handleOpenHelpTour} aria-label="Help & guided tour" title="Help & guided tour">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </button>
         </div>
       </div>
     )
@@ -3170,7 +3494,9 @@ function App() {
       )}
 
       {/* --- 3. EDITOR VIEW (หน้ากรอกข้อมูลยาเดิม) --- */}
-      {!showLogin && currentView === 'editor' && (
+      {!showLogin && currentView === 'editor' && isMobile && renderMobileEditor()}
+
+      {!showLogin && currentView === 'editor' && !isMobile && (
         <>
           {/* --- MAIN NAVIGATION --- */}
           <nav className="main-top-nav">
@@ -3346,7 +3672,7 @@ function App() {
       )}
 
       {/* Floating Help Button (?) at bottom right (only visible when logged in / inside app) */}
-      {!showLogin && (
+      {!showLogin && !(isMobile && currentView === 'editor') && (
         <button
           className="floating-help-btn"
           onClick={handleOpenHelpTour}
