@@ -8,6 +8,8 @@ const FIELD_LABELS = {
   med_type: 'Dosage form',
   contents: 'Content',
   ai_generated: 'AI-generated',
+  role: 'Role',
+  allowed_categories: 'Drug categories',
   approved_by_name: 'Approved by'
 }
 
