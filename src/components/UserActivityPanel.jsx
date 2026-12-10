@@ -2,7 +2,7 @@ import { useState } from 'react'
 import AdminUserList from './AdminUserList'
 import AdminUserDetail from './AdminUserDetail'
 import DedicatedPdfView from './DedicatedPdfView'
-import { canEditLabel } from '../utils/permissions'
+import { canEditLabel, canViewAdminPanel } from '../utils/permissions'
 import './UserActivityPanel.css'
 
 /**
@@ -73,6 +73,8 @@ export default function UserActivityPanel({ currentUser, mode = 'admin', onBack,
             onOpenLabel={setOpenLabel}
             onEditLabel={onEditLabel}
             canEdit={(med) => canEditLabel(currentUser, med)}
+            currentUser={currentUser}
+            canManageAccess={!isSelf && canViewAdminPanel(currentUser)}
           />
         ) : (
           <AdminUserList onSelectUser={setSelectedUser} />

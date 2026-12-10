@@ -19,7 +19,8 @@ export const ACTIVITY_LABELS = {
   export_pdf: { label: 'Exported PDF', color: '#7c3aed', bg: '#f3e8ff' },
   generate_qr: { label: 'Generated QR code', color: '#d97706', bg: '#fffbeb' },
   login: { label: 'Signed in', color: '#64748b', bg: '#f1f5f9' },
-  ai_generate: { label: 'AI-generated draft', color: '#0891b2', bg: '#ecfeff' }
+  ai_generate: { label: 'AI-generated draft', color: '#0891b2', bg: '#ecfeff' },
+  role_change: { label: 'Changed role / access', color: '#7c3aed', bg: '#f3e8ff' }
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

@@ -4,6 +4,7 @@ import { ROLE_CONFIG } from '../context/AuthContext'
 import { ACTIVITY_LABELS } from '../utils/activityLogger'
 import { describeChanges, formatDateTime, friendlyDbError } from '../utils/activityFormat'
 import { withTimeout } from '../utils/medicationStore'
+import UserAccessEditor from './UserAccessEditor'
 
 const PAGE_SIZE = 20
 
@@ -11,9 +12,10 @@ const PAGE_SIZE = 20
  * Details for a single user: labels they created + activity history timeline.
  * Used on the Admin page (viewing others) and on the "My Work" page (isSelf).
  */
-export default function AdminUserDetail({ user, topics, isSelf = false, onOpenLabel, onEditLabel, canEdit }) {
+export default function AdminUserDetail({ user: initialUser, topics, isSelf = false, onOpenLabel, onEditLabel, canEdit, currentUser, canManageAccess = false }) {
   const [tab, setTab] = useState('labels') // 'labels' | 'activity'
-  const conf = ROLE_CONFIG[user.role] || ROLE_CONFIG.STAFF
+  const [user, setUser] = useState(initialUser)
+  const conf = ROLE_CONFIG[String(user.role || '').toUpperCase()] || ROLE_CONFIG.STAFF
 
   return (
     <div className="uap-card">
@@ -31,6 +33,10 @@ export default function AdminUserDetail({ user, topics, isSelf = false, onOpenLa
           </div>
         </div>
       </div>
+
+      {canManageAccess && !isSelf && (
+        <UserAccessEditor user={user} currentUser={currentUser} onSaved={setUser} />
+      )}
 
       <div className="uap-tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'labels'} className={`uap-tab ${tab === 'labels' ? 'active' : ''}`} onClick={() => setTab('labels')}>
